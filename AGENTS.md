@@ -11,7 +11,8 @@
 - Put custom component classes (`.btn-*`, `.nav-link`, `.surface-*`, `.type-*`, `.pagination-btn`) inside `@layer components` in [src/styles/main.css](src/styles/main.css) so Tailwind v4 utility classes (`md:hidden`, responsive overrides) always take precedence. Use static Tailwind utility classes in HTML and JS rather than constructing class names dynamically.
 - Preserve the established palette (`#0B0D12` dark canvas, `#F7F8FC` light canvas, `#4B63D2` KeeLocker cobalt accent, `#2F9D68` positive status), generous rounded pill/panel geometry (`--radius-lg: 20px`, `--radius-xl: 28px`, full-pill buttons), and 3-way appearance mode (`system` default following `prefers-color-scheme`, with persisted `light` and `dark` overrides). Avoid gradient text, neon glows, `transition: all`, and layout-property animations. Respect `prefers-reduced-motion` and `@media (hover: hover)`.
 - Render documentation and release code snippets inside `.code-window` with static `.tok-*` highlighting spans and copy buttons rather than adding a runtime syntax highlighter.
-- Register every HTML page in [vite.config.js](vite.config.js) under `build.rollupOptions.input`, keep clean directory URLs (`/`, `/docs/`, `/releases/`, `/privacy/`, `/404.html`), and keep the header, footer, and inline theme pre-paint script synchronized across all pages.
+- Register every HTML page in [vite.config.js](vite.config.js) under `build.rollupOptions.input`, keep clean directory URLs (`/`, `/docs/`, `/releases/`, `/privacy/`, `/404.html`), keep [public/sitemap.xml](public/sitemap.xml) and canonical `https://keelocker.com` tags synchronized, and keep the header, footer, and inline theme pre-paint script consistent across all pages.
+- Preserve [public/CNAME](public/CNAME) (`keelocker.com`) and [.github/workflows/deploy.yml](.github/workflows/deploy.yml) for automatic GitHub Pages deployments on pushes to `main`.
 - Verify visual changes in a real browser across desktop (`1280px`) and mobile (`375px`) viewports in both dark and light appearances after running `npm run build`.
 - Update this file in the same change whenever commands, routes, styling conventions, or runtime boundaries change.
 
@@ -39,4 +40,6 @@ VITE_BASE_PATH=/website/ npm run build
 | Theme tokens, fonts, component layers | [src/styles/main.css](src/styles/main.css) |
 | Live releases loader, pagination, UI scripts | [src/scripts/site.js](src/scripts/site.js) |
 | Repository URLs and pagination config | [src/data/releases.js](src/data/releases.js) |
+| GitHub Pages deploy workflow | [.github/workflows/deploy.yml](.github/workflows/deploy.yml) |
+| Custom domain & SEO files | [public/CNAME](public/CNAME), [public/robots.txt](public/robots.txt), [public/sitemap.xml](public/sitemap.xml) |
 | App screenshot and icon assets | [public/images](public/images) |
