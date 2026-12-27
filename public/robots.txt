@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://keelocker.com/sitemap.xml
