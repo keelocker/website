@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KeeLocker: Native KDBX password manager for macOS</title>
+    <meta
+      name="description"
+      content="KeeLocker is a native SwiftUI password manager for macOS with a Rust KDBX core. Open source, offline by default, and compatible with KeePass vaults."
+    />
+    <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f8fc" media="(prefers-color-scheme: light)" />
+    <meta property="og:site_name" content="KeeLocker" />
+    <meta property="og:title" content="KeeLocker: Native KDBX password manager for macOS" />
+    <meta
+      property="og:description"
+      content="Native SwiftUI password manager for macOS with a Rust KDBX core. MIT open source, offline-first, and zero telemetry."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/images/keelocker-macos.png" />
+    <meta property="og:image:alt" content="KeeLocker native macOS password manager interface" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KeeLocker: Native KDBX password manager for macOS" />
+    <meta
+      name="twitter:description"
+      content="Native SwiftUI password manager for macOS with a Rust KDBX core. MIT open source, offline-first, and zero telemetry."
+    />
+    <meta name="twitter:image" content="/images/keelocker-macos.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "KeeLocker",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "macOS 14+",
+        "description": "Native SwiftUI password manager for macOS with a Rust KDBX core. Open source, offline by default, and compatible with KeePass vaults.",
+        "isAccessibleForFree": true,
+        "license": "https://github.com/keelocker/keelocker/blob/main/LICENSE",
+        "downloadUrl": "https://github.com/keelocker/keelocker/releases",
+        "codeRepository": "https://github.com/keelocker/keelocker",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <link rel="icon" type="image/png" href="/images/favicon-64.png" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('keelocker-site-theme');
+          var mode = saved === 'light' || saved === 'dark' ? saved : 'system';
+          document.documentElement.setAttribute('data-theme-mode', mode);
+          var useLight =
+            mode === 'light' ||
+            (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+          if (useLight) {
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme-mode', 'system');
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <script type="module" src="/src/scripts/site.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="surface-header sticky top-0 z-40">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <a href="/" class="inline-flex items-center gap-2.5 text-[var(--text-primary)]">
+          <img
+            src="/images/keelocker-icon-sm.png"
+            alt=""
+            width="28"
+            height="28"
+            class="h-7 w-7 rounded-[8px]"
+          />
+          <span class="text-[16px] font-semibold tracking-[-0.015em]">KeeLocker</span>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <nav aria-label="Primary" class="hidden items-center gap-0.5 md:flex">
+            <a href="/" class="nav-link" aria-current="page">Overview</a>
+            <a href="/docs/" class="nav-link">Docs</a>
+            <a href="/releases/" class="nav-link">Releases</a>
+            <a href="/privacy/" class="nav-link">Privacy</a>
+            <a
+              href="https://github.com/keelocker/keelocker"
+              class="nav-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          </nav>
+
+          <div
+            class="theme-segmented hidden sm:inline-flex"
+            role="group"
+            aria-label="Appearance"
+          >
+            <button
+              type="button"
+              data-theme-option="system"
+              class="theme-segment-btn"
+              aria-label="Use system appearance"
+              aria-pressed="true"
+              title="System appearance"
+            >
+              <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M8 20h8" />
+                <path d="M12 16v4" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-theme-option="light"
+              class="theme-segment-btn"
+              aria-label="Use light appearance"
+              aria-pressed="false"
+              title="Light appearance"
+            >
+              <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-theme-option="dark"
+              class="theme-segment-btn"
+              aria-label="Use dark appearance"
+              aria-pressed="false"
+              title="Dark appearance"
+            >
+              <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </button>
+          </div>
+
+          <a
+            href="https://github.com/keelocker/keelocker/releases"
+            data-latest-dmg
+            class="btn-primary hidden min-h-[40px] px-4 text-sm sm:inline-flex"
+            rel="noopener noreferrer"
+          >
+            Download
+          </a>
+
+          <button
+            type="button"
+            data-mobile-menu-toggle
+            class="btn-icon md:hidden"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16" />
+              <path d="M4 12h16" />
+              <path d="M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-nav"
+        data-mobile-menu
+        hidden
+        class="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-4 md:hidden"
+      >
+        <nav aria-label="Mobile" class="flex flex-col gap-1">
+          <a href="/" class="nav-link" aria-current="page">Overview</a>
+          <a href="/docs/" class="nav-link">Docs</a>
+          <a href="/releases/" class="nav-link">Releases</a>
+          <a href="/privacy/" class="nav-link">Privacy</a>
+          <a
+            href="https://github.com/keelocker/keelocker"
+            class="nav-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+            <div class="theme-segmented" role="group" aria-label="Appearance">
+              <button type="button" data-theme-option="system" class="theme-segment-btn px-3" aria-pressed="true">System</button>
+              <button type="button" data-theme-option="light" class="theme-segment-btn px-3" aria-pressed="false">Light</button>
+              <button type="button" data-theme-option="dark" class="theme-segment-btn px-3" aria-pressed="false">Dark</button>
+            </div>
+            <a
+              href="https://github.com/keelocker/keelocker/releases"
+              data-latest-dmg
+              class="btn-primary min-h-[40px] px-4 text-sm"
+              rel="noopener noreferrer"
+            >
+              Download
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero: asymmetric editorial header + soft studio macOS window showcase -->
+      <section class="mx-auto max-w-6xl px-5 pt-12 pb-16 sm:px-8 sm:pt-20 sm:pb-24">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <div class="hero-stagger-1 lg:col-span-7">
+            <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
+              <span class="status-dot-positive" aria-hidden="true"></span>
+              <span>Native SwiftUI and Rust for macOS 14+</span>
+            </div>
+
+            <h1 class="type-display mt-5">
+              Your KeePass vaults, native on macOS.
+            </h1>
+
+            <p class="mt-5 max-w-[56ch] text-[17px] leading-[1.62] text-[var(--text-secondary)]">
+              KeeLocker opens and edits existing <code class="rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[0.86em] text-[var(--text-primary)]">.kdbx</code> vaults
+              with a fast SwiftUI interface and a statically linked Rust cryptographic core. Open source, local-first, and built to preserve compatibility with KeePassXC and other clients.
+            </p>
+          </div>
+
+          <div class="hero-stagger-2 lg:col-span-5 lg:pb-1">
+            <div class="surface-elevated p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                <span class="skeleton-line h-4 w-24 font-mono text-[var(--text-secondary)] type-tabular" data-latest-version aria-live="polite"></span>
+                <span>Universal DMG, macOS 14+</span>
+              </div>
+
+              <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_auto]">
+                <a
+                  href="https://github.com/keelocker/keelocker/releases"
+                  data-latest-dmg
+                  class="btn-primary w-full"
+                  rel="noopener noreferrer"
+                >
+                  <svg
+                    class="h-4 w-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 20h14" />
+                  </svg>
+                  <span>Download for macOS</span>
+                </a>
+                <a
+                  href="https://github.com/keelocker/keelocker"
+                  class="btn-secondary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg
+                    class="h-4 w-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                    />
+                  </svg>
+                  <span>GitHub</span>
+                </a>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border-subtle)] pt-3.5 text-[13px] text-[var(--text-secondary)]">
+                <a href="/docs/#install" class="underline decoration-[var(--border-strong)] underline-offset-3 hover:text-[var(--text-primary)]">
+                  Unsigned app install guide
+                </a>
+                <a
+                  href="https://github.com/keelocker/keelocker/releases"
+                  class="underline decoration-[var(--border-strong)] underline-offset-3 hover:text-[var(--text-primary)]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  All GitHub Releases
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panoramic App Screenshot Stage -->
+        <div class="hero-stagger-3 mt-12 sm:mt-14">
+          <div class="surface-showcase overflow-hidden p-4 sm:p-8 lg:p-10">
+            <div class="relative mx-auto max-w-[1040px]">
+              <button
+                type="button"
+                data-lightbox-open
+                class="showcase-trigger block w-full cursor-zoom-in rounded-[18px] text-left focus-visible:outline-2"
+                aria-label="Inspect full-size KeeLocker macOS screenshot"
+              >
+                <img
+                  src="/images/keelocker-macos.png"
+                  alt="KeeLocker on macOS in dark appearance showing vault groups in the sidebar, the login list, and Figma entry details with a concealed password."
+                  width="1920"
+                  height="1296"
+                  class="showcase-shot w-full"
+                  loading="eager"
+                  decoding="async"
+                />
+              </button>
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--text-secondary)]">
+                <span data-inspector-indicator>
+                  Built-in demo vault shown; all account details are synthetic.
+                </span>
+                <span class="hidden sm:inline text-[var(--text-muted)]">Click screenshot to inspect full resolution</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiet Interactive Inspector Tabs -->
+          <div
+            role="tablist"
+            aria-label="Workspace highlights"
+            data-inspector-tabs
+            class="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-3"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              tabindex="0"
+              class="inspector-tab"
+              data-indicator="Built-in demo vault shown; all account details are synthetic."
+            >
+              <div class="text-sm font-semibold text-[var(--text-primary)]">Three-column SwiftUI workspace</div>
+              <p class="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                Native macOS sidebar material, SF Symbols for 69 KeePass icons, and quiet surface steps with zero Electron overhead.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              tabindex="-1"
+              class="inspector-tab"
+              data-indicator="Every save round-trips and validates the encrypted KDBX before replacing your file."
+            >
+              <div class="text-sm font-semibold text-[var(--text-primary)]">Verified KDBX 4.1 safe saves</div>
+              <p class="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                Round-trip validation, pinned encrypted backups, and explicit conflict recovery when another client updates the file.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              tabindex="-1"
+              class="inspector-tab"
+              data-indicator="Touch ID key material stays encrypted in RAM and clears completely when KeeLocker quits."
+            >
+              <div class="text-sm font-semibold text-[var(--text-primary)]">Session Touch ID and Chromium autofill</div>
+              <p class="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                RAM-only Secure Enclave unlock after password entry, plus an optional Chromium extension paired via visual code.
+              </p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architectural Proof Strip -->
+      <section aria-label="Core architecture" class="border-y border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div class="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-[var(--border-subtle)] px-5 sm:grid-cols-2 sm:divide-y-0 sm:px-8 lg:grid-cols-4 lg:divide-x">
+          <div class="py-7 sm:pr-6 lg:py-8">
+            <div class="font-mono text-xs text-[var(--text-muted)]">Architecture</div>
+            <div class="mt-2 text-base font-semibold text-[var(--text-primary)]">SwiftUI + Rust core</div>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Native macOS interface backed by a statically linked Rust KDBX engine over UniFFI.
+            </p>
+          </div>
+
+          <div class="py-7 sm:pl-6 lg:px-6 lg:py-8">
+            <div class="font-mono text-xs text-[var(--text-muted)]">File format</div>
+            <div class="mt-2 text-base font-semibold text-[var(--text-primary)]">KDBX 3.1, 4.0, and 4.1</div>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Saves as KDBX 4.1 while retaining AES-256, ChaCha20, Argon2d/id, and AES-KDF settings.
+            </p>
+          </div>
+
+          <div class="py-7 sm:pr-6 lg:px-6 lg:py-8">
+            <div class="font-mono text-xs text-[var(--text-muted)]">Privacy model</div>
+            <div class="mt-2 text-base font-semibold text-[var(--text-primary)]">Zero telemetry, offline first</div>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              No accounts, no cloud servers, and no analytics. Your encrypted vault stays on disk.
+            </p>
+          </div>
+
+          <div class="py-7 sm:pl-6 lg:pl-6 lg:py-8">
+            <div class="font-mono text-xs text-[var(--text-muted)]">License</div>
+            <div class="mt-2 text-base font-semibold text-[var(--text-primary)]">MIT open source</div>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Full Swift, Rust, and packaging source is public and inspectable on GitHub.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Safe Save & Data Integrity Pipeline -->
+      <section class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+          <div class="lg:col-span-5">
+            <h2 class="type-h2">Built so a failed save never corrupts your vault.</h2>
+            <p class="mt-4 text-[16px] leading-relaxed text-[var(--text-secondary)]">
+              Password vaults are often shared across machines and edited by multiple KeePass clients.
+              Before KeeLocker replaces a single byte of your <code class="rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[0.86em] text-[var(--text-primary)]">.kdbx</code> file,
+              it validates a full encrypted round trip and pins encrypted local recovery copies.
+            </p>
+            <p class="mt-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+              If KeePassXC or another client modifies the vault while it is open, KeeLocker detects the change, reloads safely when idle, or prompts you to <strong class="font-semibold text-[var(--text-primary)]">Save Copy</strong> or <strong class="font-semibold text-[var(--text-primary)]">Reload Latest</strong>. It never silently overwrites external edits.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a href="/docs/#safe-saves" class="btn-secondary text-sm">Read safe-save documentation</a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="surface-elevated overflow-hidden">
+              <div class="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
+                <span class="text-sm font-semibold text-[var(--text-primary)]">Verified write pipeline</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-[var(--positive-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--positive)]">
+                  No plaintext written
+                </span>
+              </div>
+
+              <ol class="divide-y divide-[var(--border-subtle)]">
+                <li class="flex items-start gap-4 px-6 py-4">
+                  <span class="mt-0.5 font-mono text-xs font-medium text-[var(--text-muted)] type-tabular">01</span>
+                  <div>
+                    <div class="text-[15px] font-semibold text-[var(--text-primary)]">Serialize encrypted KDBX 4.1 off the main thread</div>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                      Retains your existing cipher, Argon2 or AES-KDF parameters, metadata, UUIDs, history, and custom data.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="flex items-start gap-4 px-6 py-4">
+                  <span class="mt-0.5 font-mono text-xs font-medium text-[var(--text-muted)] type-tabular">02</span>
+                  <div>
+                    <div class="text-[15px] font-semibold text-[var(--text-primary)]">Reopen and compare the complete decrypted model</div>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                      Decrypts the newly serialized payload in memory and verifies protected values, history entries, and attachment bytes match before writing.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="flex items-start gap-4 px-6 py-4">
+                  <span class="mt-0.5 font-mono text-xs font-medium text-[var(--text-muted)] type-tabular">03</span>
+                  <div>
+                    <div class="text-[15px] font-semibold text-[var(--text-primary)]">Stage privately and sync to disk</div>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                      Writes a private temporary file beside the destination and calls <code class="font-mono text-xs text-[var(--text-primary)]">fsync</code> before touching the live vault.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="flex items-start gap-4 px-6 py-4">
+                  <span class="mt-0.5 font-mono text-xs font-medium text-[var(--text-muted)] type-tabular">04</span>
+                  <div>
+                    <div class="text-[15px] font-semibold text-[var(--text-primary)]">Pin encrypted original and versioned recovery copies</div>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                      Preserves an immutable <code class="font-mono text-xs text-[var(--text-primary)]">original.kdbx</code>, a <code class="font-mono text-xs text-[var(--text-primary)]">.bak</code> snapshot, plus the latest 20 saves and 30 daily copies in Application Support.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="flex items-start gap-4 px-6 py-4">
+                  <span class="mt-0.5 font-mono text-xs font-medium text-[var(--text-muted)] type-tabular">05</span>
+                  <div>
+                    <div class="text-[15px] font-semibold text-[var(--text-primary)]">Check external hash and atomically replace</div>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                      Confirms no external writer changed the file, then atomically swaps the temporary file into place. Failed writes retain your edit in memory.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Capabilities Ledger -->
+      <section class="border-t border-[var(--border-subtle)]">
+        <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+          <div class="max-w-2xl">
+            <h2 class="type-h2">Designed around macOS conventions, not a browser shell.</h2>
+            <p class="mt-3 text-[16px] leading-relaxed text-[var(--text-secondary)]">
+              Every shortcut, material, icon, and security boundary belongs to macOS.
+            </p>
+          </div>
+
+          <div class="mt-12 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+            <div class="grid grid-cols-1 gap-6 py-9 md:grid-cols-12 md:gap-10">
+              <div class="md:col-span-5">
+                <h3 class="type-h3">Session-only Touch ID and automatic locking</h3>
+                <p class="mt-2 font-mono text-xs text-[var(--text-muted)]">Secure Enclave P-256, RAM only, 5-minute idle lock</p>
+              </div>
+              <div class="md:col-span-7">
+                <p class="max-w-[62ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  After unlocking with your master password and optional key file, KeeLocker prepares Touch ID automatically on supported Macs. Normalized key material is wrapped with AES-256-GCM and a temporary biometric Secure Enclave key in memory only, with zero persistent Keychain items. Quitting clears the cache completely.
+                </p>
+                <p class="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  Every window locks automatically after five minutes of macOS inactivity, on sleep, screen lock, or user switch, while keeping unfinished entry edits recoverable in memory upon re-authentication.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 py-9 md:grid-cols-12 md:gap-10">
+              <div class="md:col-span-5">
+                <h3 class="type-h3">Full KeePass vault compatibility</h3>
+                <p class="mt-2 font-mono text-xs text-[var(--text-muted)]">Groups, tags, TOTP, history, attachments up to 64 MiB</p>
+              </div>
+              <div class="md:col-span-7">
+                <p class="max-w-[62ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  Edit entries, nested groups, tags, protected custom fields, and file attachments while preserving metadata, timestamps, history, historical attachments, auto-type rules, and custom data you may edit in other KeePass clients.
+                </p>
+                <p class="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  Standard KeePass icons render as crisp SF Symbols alongside custom embedded PNG icons. Live TOTP codes count down inline, and deletions honor your vault's Recycle Bin settings.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 py-9 md:grid-cols-12 md:gap-10">
+              <div class="md:col-span-5">
+                <h3 class="type-h3">Local Chromium autofill with explicit pairing</h3>
+                <p class="mt-2 font-mono text-xs text-[var(--text-muted)]">Google Chrome and Chromium, native messaging host</p>
+              </div>
+              <div class="md:col-span-7">
+                <p class="max-w-[62ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  Pair Google Chrome or Chromium with your unlocked vault using a one-time visual code confirmed inside KeeLocker. On HTTPS sites, view or copy matching credentials from the popup, or fill sign-in forms on demand without automatically submitting them.
+                </p>
+                <div class="mt-4">
+                  <a href="/docs/#browser-extension" class="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-3 hover:decoration-[var(--accent)]">
+                    Browser extension setup guide
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 py-9 md:grid-cols-12 md:gap-10">
+              <div class="md:col-span-5">
+                <h3 class="type-h3">Signed in-app updates with Stable and Beta lanes</h3>
+                <p class="mt-2 font-mono text-xs text-[var(--text-muted)]">Pinned Sparkle, Ed25519 signatures, guarded restarts</p>
+              </div>
+              <div class="md:col-span-7">
+                <p class="max-w-[62ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  Updates ship from GitHub Releases through a signed <code class="font-mono text-[0.88em] text-[var(--text-primary)]">appcast.xml</code> verified with an embedded Ed25519 public key before extraction. Choose Stable or Beta in Settings; system profiling stays off and the updater has zero access to your vaults.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy & Honest Scope Split -->
+      <section class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+            <div class="surface-elevated p-6 sm:p-8 lg:col-span-7">
+              <div class="inline-flex items-center gap-2 rounded-full bg-[var(--positive-soft)] px-3 py-1 text-xs font-medium text-[var(--positive)]">
+                <span class="status-dot-positive" aria-hidden="true"></span>
+                <span>Zero data collection</span>
+              </div>
+              <h2 class="type-h2 mt-4">Nothing phones home. Ever.</h2>
+              <p class="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                KeeLocker has no analytics SDK, no crash telemetry, no accounts, and no cloud sync backend. Opening, searching, and editing a vault generates zero network traffic.
+              </p>
+
+              <dl class="mt-6 grid grid-cols-1 gap-4 border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-2">
+                <div>
+                  <dt class="text-sm font-semibold text-[var(--text-primary)]">Website icons (opt-in)</dt>
+                  <dd class="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    Off by default. Fetches directly from the site origin over HTTPS with stored credentials, paths, queries, and cookies stripped. No third-party icon proxy.
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-sm font-semibold text-[var(--text-primary)]">App updates (Sparkle)</dt>
+                  <dd class="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    Checks the signed GitHub feed only. System profiling is disabled and updates install only when you confirm.
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="mt-6">
+                <a href="/privacy/" class="btn-secondary text-sm">Read full privacy statement</a>
+              </div>
+            </div>
+
+            <div class="surface-elevated flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+              <div>
+                <div class="inline-flex items-center gap-2 rounded-full bg-[var(--warning-soft)] px-3 py-1 text-xs font-medium text-[var(--warning)]">
+                  <span class="status-dot-warning" aria-hidden="true"></span>
+                  <span>Early development notice</span>
+                </div>
+                <h2 class="type-h3 mt-4">Transparent about what is ready today.</h2>
+                <p class="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                  KeeLocker is in active beta. Test it with a copy of your vault and keep an independent backup on another device before relying on it daily.
+                </p>
+                <ul class="mt-4 space-y-2 text-sm text-[var(--text-secondary)]">
+                  <li>macOS 14+ only; no iOS, Android, or Windows builds.</li>
+                  <li>Universal DMG includes Apple Silicon and Intel code; Intel runtime is not yet verified.</li>
+                  <li>New vault creation, master-key changes, and hardware keys are not implemented yet.</li>
+                </ul>
+              </div>
+
+              <div class="mt-6 border-t border-[var(--border-subtle)] pt-4">
+                <a href="/docs/#limitations" class="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-3 hover:decoration-[var(--accent)]">
+                  View supported behavior and limitations
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- First Steps & Latest Release Split -->
+      <section class="border-t border-[var(--border-subtle)]">
+        <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
+          <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+            <div class="lg:col-span-6">
+              <h2 class="type-h2">First launch without an Apple Developer ID.</h2>
+              <p class="mt-3 max-w-[54ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                KeeLocker currently ships with an ad-hoc integrity signature and Hardened Runtime rather than paid Apple notarization. macOS will pause the first launch once.
+              </p>
+
+              <ol class="mt-6 space-y-4">
+                <li class="flex items-start gap-3.5">
+                  <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs font-medium text-[var(--text-primary)] type-tabular">1</span>
+                  <div class="text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                    Download the universal <code class="rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-primary)]">.dmg</code> from GitHub Releases, drag <strong class="font-semibold text-[var(--text-primary)]">KeeLocker</strong> into <strong class="font-semibold text-[var(--text-primary)]">Applications</strong>, and eject the disk image.
+                  </div>
+                </li>
+                <li class="flex items-start gap-3.5">
+                  <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs font-medium text-[var(--text-primary)] type-tabular">2</span>
+                  <div class="text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                    Open KeeLocker from Applications. If macOS blocks the launch, open <strong class="font-semibold text-[var(--text-primary)]">System Settings &gt; Privacy &amp; Security</strong>.
+                  </div>
+                </li>
+                <li class="flex items-start gap-3.5">
+                  <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs font-medium text-[var(--text-primary)] type-tabular">3</span>
+                  <div class="text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                    Click <strong class="font-semibold text-[var(--text-primary)]">Open Anyway</strong> next to the KeeLocker notice and confirm. Every launch after that opens normally.
+                  </div>
+                </li>
+              </ol>
+
+              <div class="mt-7">
+                <a href="/docs/#install" class="btn-secondary text-sm">Full installation &amp; checksum guide</a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6">
+              <div class="surface-elevated p-6 sm:p-8" data-home-latest-release>
+                <div class="space-y-4" aria-busy="true" aria-label="Loading latest release from GitHub">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-[var(--text-secondary)]">Latest release</span>
+                    <span class="skeleton-line h-4 w-24"></span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="skeleton-line h-6 w-36"></span>
+                    <span class="skeleton-line h-5 w-16"></span>
+                  </div>
+                  <div class="space-y-2 pt-1">
+                    <span class="skeleton-line h-4 w-full"></span>
+                    <span class="skeleton-line h-4 w-5/6"></span>
+                  </div>
+                </div>
+                <noscript>
+                  <p class="mt-3 text-sm text-[var(--text-secondary)]">
+                    Browse all releases and download the latest macOS DMG directly on
+                    <a href="https://github.com/keelocker/keelocker/releases" class="text-[var(--text-primary)] underline">GitHub Releases</a>.
+                  </p>
+                </noscript>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Asymmetric Footer -->
+    <footer class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-12 sm:px-8 md:grid-cols-12">
+        <div class="md:col-span-6">
+          <a href="/" class="inline-flex items-center gap-2.5 text-[var(--text-primary)]">
+            <img
+              src="/images/keelocker-icon-sm.png"
+              alt=""
+              width="24"
+              height="24"
+              class="h-6 w-6 rounded-[7px]"
+            />
+            <span class="text-[15px] font-semibold">KeeLocker</span>
+          </a>
+          <p class="mt-3 max-w-[44ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+            Native SwiftUI password manager for macOS with a Rust KDBX core. Open source under the MIT License.
+          </p>
+        </div>
+
+        <div class="md:col-span-3">
+          <div class="text-sm font-semibold text-[var(--text-primary)]">Documentation</div>
+          <ul class="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
+            <li><a href="/docs/#install" class="hover:text-[var(--text-primary)]">Installation &amp; first steps</a></li>
+            <li><a href="/docs/#safe-saves" class="hover:text-[var(--text-primary)]">Safe saves &amp; recovery</a></li>
+            <li><a href="/docs/#browser-extension" class="hover:text-[var(--text-primary)]">Chromium extension</a></li>
+            <li><a href="/privacy/" class="hover:text-[var(--text-primary)]">Privacy policy</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-3">
+          <div class="text-sm font-semibold text-[var(--text-primary)]">Project</div>
+          <ul class="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
+            <li><a href="/releases/" class="hover:text-[var(--text-primary)]">Releases &amp; changelog</a></li>
+            <li>
+              <a
+                href="https://github.com/keelocker/keelocker"
+                class="hover:text-[var(--text-primary)]"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub repository
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/keelocker/keelocker/blob/main/SECURITY.md"
+                class="hover:text-[var(--text-primary)]"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Security policy
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/keelocker/keelocker/blob/main/LICENSE"
+                class="hover:text-[var(--text-primary)]"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                MIT License
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Screenshot Lightbox -->
+    <div
+      data-lightbox
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Full-size KeeLocker macOS screenshot"
+      class="lightbox-backdrop"
+    >
+      <div class="relative max-h-[92vh] max-w-[1320px]">
+        <button
+          type="button"
+          data-lightbox-close
+          class="btn-secondary absolute -top-12 right-0 min-h-[40px] border-white/20 bg-black/50 px-4 text-sm text-white"
+          aria-label="Close full-size preview"
+        >
+          Close
+        </button>
+        <img
+          src="/images/keelocker-macos.png"
+          alt="Full-resolution screenshot of KeeLocker on macOS"
+          width="1920"
+          height="1296"
+          class="max-h-[84vh] w-auto rounded-[16px] object-contain"
+        />
+      </div>
+    </div>
+  </body>
+</html>
